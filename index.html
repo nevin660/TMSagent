@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>昆泰芯 TMS &amp; DAS 系统交互式操作手册</title>
+  <meta name="description" content="昆泰芯半导体测试管理系统（TMS）、数据分析系统（DAS）与生产异常管理系统交互式操作手法查询平台" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4ed8'/%3E%3Cpath d='M16 20h32v6H35v22h-6V26H16z' fill='%23fff'/%3E%3Ccircle cx='46' cy='42' r='6' fill='%2338bdf8'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 移动端遮罩 -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- 左侧模块与操作目录导航 -->
+    <aside id="sidebar" class="sidebar" aria-label="手册模块与操作目录">
+      <div class="brand-header">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="4" y="4" width="16" height="16" rx="2"/>
+            <rect x="9" y="9" width="6" height="6"/>
+            <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>昆泰芯 TMS 操作手册</h1>
+          <p>TMS · DAS · 生产异常管理</p>
+        </div>
+        <button id="closeSidebarBtn" class="icon-btn mobile-only" title="收起目录" aria-label="收起目录">✕</button>
+      </div>
+
+      <div class="sidebar-filter">
+        <div class="filter-input-wrap">
+          <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input id="catalogFilterInput" type="search" placeholder="筛选目录或关键字 (Ctrl+K)..." autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="sidebar-section-label">业务模块分类（10 本手册）</div>
+      <nav id="categoryList" class="category-list" aria-label="模块分类"></nav>
+
+      <div class="sidebar-section-header">
+        <span id="sopListTitle">标准操作手法</span>
+        <span id="sopCountBadge" class="count-pill">56</span>
+      </div>
+      <div id="sopCatalogList" class="sop-catalog-list" role="list"></div>
+
+      <div class="sidebar-footer">
+        <button id="openManualViewerBtn" class="secondary-btn full-width-btn" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          </svg>
+          浏览原手册全页图谱 (<span id="totalPagesCount">206</span>页)
+        </button>
+      </div>
+    </aside>
+
+    <!-- 右侧主交互区：需求对话框 + 操作手法展示 -->
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="openSidebarBtn" class="icon-btn mobile-only" title="打开目录" aria-label="打开目录">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <div class="mode-tabs" role="tablist">
+            <button id="tabChatBtn" class="mode-tab active" role="tab" aria-selected="true" type="button">
+              💬 对话框查手法
+            </button>
+            <button id="tabAtlasBtn" class="mode-tab" role="tab" aria-selected="false" type="button">
+              📖 原手册页浏览
+            </button>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <span id="engineBadge" class="engine-badge" title="内置全量知识库语义与意图检索引擎，无需联网密钥即可精准匹配">
+            <span class="dot"></span> 本地精准检索已就绪
+          </span>
+          <button id="clearChatBtn" class="ghost-btn" type="button" title="清空当前对话记录">
+            清空对话
+          </button>
+          <button id="aiConfigBtn" class="ghost-btn" type="button" title="可选配置大模型 API 增强总结">
+            ⚙️ AI增强
+          </button>
+          <button id="themeToggleBtn" class="icon-btn" type="button" title="切换深色/浅色主题" aria-label="切换深色或浅色主题">
+            🌙
+          </button>
+        </div>
+      </header>
+
+      <!-- 视图一：对话框需求检索与操作手法流 -->
+      <section id="chatView" class="chat-view">
+        <div id="chatScroll" class="chat-scroll">
+          <!-- 欢迎引导卡片 -->
+          <div id="welcomeHero" class="welcome-hero">
+            <div class="hero-badge">昆泰芯半导体 · 测试与品质数字化指导书</div>
+            <h2>输入您的业务需求，即刻列出标准操作手法</h2>
+            <p>
+              已整合 <strong>TMS 基础功能、程序管理、生产良率、品质卡控（SYL/SBL/TPL/SPL）、硬件设备、审核流程、统计分析（Trend/GBD/DPAT/GDBN）、生产异常管理、DAS 数据分析及 GRR 量具分析</strong> 全套 10 本手册与流程图。
+            </p>
+
+            <div class="system-pills">
+              <span class="sys-pill sys-tms">TMS 测试管理系统 (7本)</span>
+              <span class="sys-pill sys-das">DAS 数据分析系统 (2本)</span>
+              <span class="sys-pill sys-abn">生产异常管理系统 (1本)</span>
+            </div>
+
+            <div class="quick-prompts-block">
+              <div class="quick-prompts-title">💡 常见需求示例（点击即可查询操作手法）：</div>
+              <div id="quickPromptsGrid" class="quick-prompts-grid"></div>
+            </div>
+          </div>
+
+          <!-- 对话消息流 -->
+          <div id="messagesContainer" class="messages-container" aria-live="polite"></div>
+        </div>
+
+        <!-- 底部对话框输入栏 -->
+        <div class="composer-bar">
+          <form id="queryForm" class="composer-form">
+            <div class="composer-input-box">
+              <textarea
+                id="queryInput"
+                rows="1"
+                placeholder="在此输入操作需求，例如：怎么新建测试程序并提交签核发放工厂？ / 如何配置 SYL&SBL 良率卡控？ / GRR 怎么做？"
+                aria-label="输入操作需求"
+              ></textarea>
+              <div class="composer-actions">
+                <select id="systemScopeSelect" class="scope-select" aria-label="限定系统范围" title="可限定在指定系统内检索">
+                  <option value="all">全部系统</option>
+                  <option value="TMS 系统">仅 TMS 系统</option>
+                  <option value="DAS 数据分析系统">仅 DAS 系统</option>
+                  <option value="生产异常管理系统">仅 异常管理系统</option>
+                </select>
+                <button id="submitQueryBtn" class="primary-btn send-btn" type="submit">
+                  <span>列出操作手法</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="composer-hint">
+              支持自然语言提问、菜单名、英文缩写（如 <code>SYL</code> / <code>TPL</code> / <code>SPL</code> / <code>DPAT</code> / <code>GDBN</code> / <code>GRR</code> / <code>MergeFile</code> / <code>CloseEvent</code>）· 按 <kbd>Enter</kbd> 发送，<kbd>Shift+Enter</kbd> 换行
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- 视图二：原手册全页图谱阅读器 -->
+      <section id="atlasView" class="atlas-view hidden" aria-label="原手册页浏览">
+        <div class="atlas-toolbar">
+          <div class="atlas-controls">
+            <label for="atlasManualSelect">选择手册：</label>
+            <select id="atlasManualSelect" class="atlas-select"></select>
+            <input id="atlasSearchInput" type="search" class="atlas-search" placeholder="在当前或全部手册原文中搜索字词..." />
+          </div>
+          <div id="atlasStatText" class="atlas-stat"></div>
+        </div>
+        <div id="atlasGrid" class="atlas-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 原手册高清配图灯箱预览 Modal -->
+  <div id="lightboxModal" class="lightbox-modal hidden" role="dialog" aria-modal="true" aria-label="操作配图放大预览">
+    <div class="lightbox-topbar">
+      <span id="lightboxCaption" class="lightbox-caption"></span>
+      <div class="lightbox-controls">
+        <button id="lbZoomOutBtn" class="lb-btn" type="button" title="缩小">－</button>
+        <button id="lbZoomResetBtn" class="lb-btn" type="button" title="还原比例">100%</button>
+        <button id="lbZoomInBtn" class="lb-btn" type="button" title="放大">＋</button>
+        <button id="lbCloseBtn" class="lb-btn lb-close" type="button" title="关闭 (Esc)">✕ 关闭</button>
+      </div>
+    </div>
+    <div id="lightboxStage" class="lightbox-stage">
+      <button id="lbPrevBtn" class="lb-nav lb-prev" type="button" title="上一张 (←)">‹</button>
+      <div class="lightbox-img-wrap">
+        <img id="lightboxImg" src="" alt="手册操作配图" />
+      </div>
+      <button id="lbNextBtn" class="lb-nav lb-next" type="button" title="下一张 (→)">›</button>
+    </div>
+  </div>
+
+  <!-- 可选 AI 大模型增强配置 Modal（密钥仅存浏览器本地 localStorage） -->
+  <div id="aiModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="aiModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="aiModalTitle">⚙️ 可选 AI 智能总结增强（本地存储）</h3>
+        <button id="closeAiModalBtn" class="icon-btn" type="button" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-note">
+          本网页默认采用<strong>纯本地结构化知识库检索引擎</strong>，无需任何 API Key 即可在 GitHub Pages 上精准列出标准操作手法。若您希望在检索结果上方叠加 AI 自然语言归纳，可在此填入兼容 OpenAI 接口的密钥（<strong>仅保存在您当前浏览器的 localStorage 中，不会上传至 GitHub 仓库</strong>）。
+        </p>
+        <label class="form-field">
+          <span>启用 AI 归纳总结</span>
+          <input id="aiEnableCheckbox" type="checkbox" />
+        </label>
+        <label class="form-field">
+          <span>API Base URL（兼容 OpenAI `/chat/completions`）</span>
+          <input id="aiBaseUrlInput" type="url" placeholder="https://api.openai.com/v1" />
+        </label>
+        <label class="form-field">
+          <span>Model 名称</span>
+          <input id="aiModelInput" type="text" placeholder="gpt-4o-mini / deepseek-chat / qwen-plus" />
+        </label>
+        <label class="form-field">
+          <span>API Key（仅存本机浏览器）</span>
+          <input id="aiKeyInput" type="password" placeholder="sk-..." autocomplete="off" />
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button id="clearAiConfigBtn" class="ghost-btn" type="button">清除本地密钥</button>
+        <button id="saveAiConfigBtn" class="primary-btn" type="button">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 知识库数据脚本（兼容 GitHub Pages 与本地 file:// 直接双击打开） -->
+  <script src="data/sop_kb.js"></script>
+  <script src="data/manual_pages.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
